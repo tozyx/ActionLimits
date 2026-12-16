@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "actionlimits",
+  "version": "${version}",
+  "name": "Action Limits",
+  "description": "Per-player action limits, starting with crafting.",
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.tozyx.actionlimits.fabric.ActionLimitsFabric"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${fabric_loader_min_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21"
+  }
+}
