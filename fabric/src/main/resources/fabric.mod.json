@@ -4,7 +4,14 @@
   "version": "${version}",
   "name": "Action Limits",
   "description": "Per-player action limits, starting with crafting.",
+  "contact": {
+    "issues": "https://github.com/tozyx/ActionLimits/issues"
+  },
   "license": "GPL-3.0-only",
+  "icon": {
+    "256": "assets/actionlimits/icon-256.png",
+    "512": "assets/actionlimits/icon-512.png"
+  },
   "environment": "*",
   "entrypoints": {
     "main": [

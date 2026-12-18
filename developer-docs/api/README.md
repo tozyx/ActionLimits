@@ -11,6 +11,35 @@ Action Limits tracks usage by **world save, player UUID and rule ID**. Dimension
 3. Import only `com.tozyx.actionlimits.api.craft` and its `matcher` subpackage. Classes under `internal` may change.
 4. Copy the [example](#example) into your add-on. Call `ExampleLimits.init()` once from Fabric's `onInitialize()` or the NeoForge mod constructor. If you have a shared initializer, call it there only.
 
+## Local development with Maven Local
+
+Run `./gradlew publishToMavenLocal` on Java 21 from the Action Limits root (`.\gradlew.bat publishToMavenLocal` on Windows). This installs the release jar, sources and POM for each module in your local Maven repository. After changing Action Limits, publish again and refresh the add-on’s Gradle project.
+
+Configure the repository in the Architectury add-on’s root `build.gradle`.
+
+```groovy
+subprojects {
+    repositories {
+        mavenLocal {
+            content { includeGroup 'com.tozyx.actionlimits' }
+        }
+    }
+}
+```
+
+Add the matching line to each module’s `dependencies` block. Both platform jars include the shared code. Use `common` only for compilation. Configure the loader and Fabric API separately.
+
+```groovy
+// common/build.gradle
+modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.0'
+
+// fabric/build.gradle
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.0'
+
+// neoforge/build.gradle
+modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
+```
+
 ## Limit elytra crafting
 
 The example limits only `example:craft_elytra` to one manual craft per player per save and blocks it on supported automated machines. Other elytra recipes remain unaffected by this rule. Supply the recipe through an add-on, data pack or KubeJS and register the rule using the actual recipe ID. Adding a recipe alone does not register a limit.

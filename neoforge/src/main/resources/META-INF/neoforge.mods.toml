@@ -1,11 +1,13 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/tozyx/ActionLimits/issues"
 
 [[mods]]
 modId = "actionlimits"
 version = "${version}"
 displayName = "Action Limits"
+logoFile = "assets/actionlimits/icon-512.png"
 description = '''Per-player action limits, starting with crafting.'''
 
 [[dependencies.actionlimits]]

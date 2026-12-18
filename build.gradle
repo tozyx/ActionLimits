@@ -23,6 +23,31 @@ subprojects {
         archivesName = "${rootProject.archives_name}-${project.name}-${rootProject.minecraft_version}"
     }
 
+    apply plugin: 'maven-publish'
+
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                artifactId = project.base.archivesName.get().toLowerCase(Locale.ROOT)
+                // Platform jars already bundle common. Keep development dependencies out of the POM.
+                artifact tasks.named('remapJar')
+                artifact(tasks.named('remapSourcesJar')) {
+                    classifier = 'sources'
+                }
+                pom {
+                    name = "Action Limits (${project.name})"
+                    url = 'https://github.com/tozyx/ActionLimits'
+                    licenses {
+                        license {
+                            name = 'GPL-3.0-only with the Minecraft linking exception'
+                            url = 'https://github.com/tozyx/ActionLimits/blob/master/LICENSE'
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     dependencies {
         minecraft "net.minecraft:minecraft:${rootProject.minecraft_version}"
         mappings loom.officialMojangMappings()

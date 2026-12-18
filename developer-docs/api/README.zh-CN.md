@@ -11,6 +11,35 @@ Action Limits 按**世界存档、玩家 UUID 和规则 ID** 记录用量。同�
 3. 只依赖 `com.tozyx.actionlimits.api.craft` 及其 `matcher` 子包。`internal` 下的类可能随实现变化。
 4. 将[完整示例](#example)放入附属模组，在 Fabric 的 `onInitialize()` 或 NeoForge 的模组构造函数中调用一次 `ExampleLimits.init()`。如果已有公共初始化入口，只在那里调用一次。
 
+## 通过 Maven Local 联调
+
+在 Action Limits 根目录使用 Java 21 运行 `./gradlew publishToMavenLocal`（Windows 使用 `.\gradlew.bat publishToMavenLocal`）。该任务将三个模块的正式 JAR、源码 JAR 和 POM 写入本机 Maven 仓库。修改前置后重新发布，并刷新附属模组的 Gradle 项目。
+
+在 Architectury 附属模组的根 `build.gradle` 中配置仓库。
+
+```groovy
+subprojects {
+    repositories {
+        mavenLocal {
+            content { includeGroup 'com.tozyx.actionlimits' }
+        }
+    }
+}
+```
+
+将对应的一行加入各模块的 `dependencies` 块。两个平台包都已包含公共代码，`common` 只用于编译。另行配置加载器和 Fabric API。
+
+```groovy
+// common/build.gradle
+modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.0'
+
+// fabric/build.gradle
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.0'
+
+// neoforge/build.gradle
+modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
+```
+
 ## 用一条规则限制鞘翅
 
 示例只限制工作台配方 `example:craft_elytra`。每名玩家在同一存档中可手动合成一次，受支持的自动化设备不能执行该配方。其他产出鞘翅的配方不受这条规则影响。请通过附属模组、数据包或 KubeJS 单独添加配方，并在注册规则时填写实际配方 ID。单独添加配方不会自动注册限制。
