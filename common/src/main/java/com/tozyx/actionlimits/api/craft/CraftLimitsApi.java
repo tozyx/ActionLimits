@@ -80,6 +80,16 @@ public final class CraftLimitsApi {
         return ActionLimitsRuntime.getCraftLimitService(server).canCraft(playerId, recipeId, output);
     }
 
+    /**
+     * Checks a playerless craft without consuming player usage. Any matching DENY rule blocks it.
+     * Custom machines must check the actual output before consuming inputs or delivering items.
+     * @throws IllegalArgumentException if the output stack is empty
+     */
+    public static boolean canAutomatedCraft(MinecraftServer server, ResourceLocation recipeId, ItemStack output) {
+        validateCraft(recipeId, output);
+        return ActionLimitsRuntime.getCraftLimitService(server).canAutomatedCraft(recipeId, output);
+    }
+
     private static void validateCraft(ResourceLocation recipeId, ItemStack output) {
         Objects.requireNonNull(recipeId, "Recipe ID must not be null");
         if (Objects.requireNonNull(output, "Output must not be null").isEmpty()) {

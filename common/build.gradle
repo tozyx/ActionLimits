@@ -26,3 +26,17 @@ tasks.named('sourcesJar'){
 tasks.named('test'){
     useJUnitPlatform()
 }
+
+// Optional script integration tests use a locally supplied Rhino jar, never shipped with the mod.
+if (providers.gradleProperty('rhinoJar').isPresent()) {
+    def rhinoJar = rootProject.file(providers.gradleProperty('rhinoJar').get())
+    if (!rhinoJar.isFile()) throw new GradleException("Missing Rhino jar: " + rhinoJar)
+    sourceSets.test.java.srcDir('src/rhinoTest/java')
+    dependencies {
+        testImplementation files(rhinoJar)
+    }
+    tasks.named('test') {
+        inputs.file('src/test/js/elytra-harness.js')
+        inputs.file(rootProject.file('developer-docs/kubejs/server_scripts/elytra.js'))
+    }
+}

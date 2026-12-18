@@ -205,7 +205,13 @@ public class CraftLimitCommand {
                         "Count Unit: %s", formatCountUnit(rule.countUnit())))
                 .append("\n").append(Component.translatableWithFallback(
                         "commands.actionlimits.craft.info.limit",
-                        "Limit: %s", rule.limit())), false);
+                        "Limit: %s", rule.limit()))
+                .append("\n").append(switch (rule.automationPolicy()) {
+                    case DENY -> Component.translatableWithFallback(
+                            "commands.actionlimits.craft.info.deny", "Automation: Blocked");
+                    case IGNORE -> Component.translatableWithFallback(
+                            "commands.actionlimits.craft.info.ignore", "Automation: Rule ignored");
+                }), false);
         return 1;
     }
 

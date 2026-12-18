@@ -1,5 +1,6 @@
 package com.tozyx.actionlimits.internal.data;
 
+import com.tozyx.actionlimits.api.craft.AutomationPolicy;
 import com.tozyx.actionlimits.api.craft.CraftLimitRule;
 import com.tozyx.actionlimits.api.craft.CraftUsageSnapshot;
 import com.tozyx.actionlimits.internal.rule.CraftLimitManager;
@@ -28,6 +29,15 @@ public class CraftLimitService {
             int remaining = rule.limit() - used;
             int cost = rule.countUnit().cost(output);
             if (cost > remaining) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean canAutomatedCraft(ResourceLocation recipeId, ItemStack output) {
+        for (CraftLimitRule rule : craftLimitManager.findByMatcher(recipeId, output)) {
+            if (rule.automationPolicy() == AutomationPolicy.DENY) {
                 return false;
             }
         }

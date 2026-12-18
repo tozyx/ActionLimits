@@ -6,6 +6,8 @@
   "commands.actionlimits.craft.query.success": "Player: %1$s\nRule ID: %2$s\nCount Unit: %3$s\nUsed: %4$s\nLimit: %5$s\nRemaining: %6$s",
   "commands.actionlimits.craft.info.header": "Rule ID: %s",
   "commands.actionlimits.craft.info.unit": "Count Unit: %s",
+  "commands.actionlimits.craft.info.deny": "Automation: Blocked",
+  "commands.actionlimits.craft.info.ignore": "Automation: Rule ignored",
   "commands.actionlimits.craft.info.limit": "Limit: %s",
   "commands.actionlimits.craft.info.recipe": "Matcher: Recipe\nRecipes: %s",
   "commands.actionlimits.craft.info.output": "Matcher: Output Item\nItems: %s",

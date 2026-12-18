@@ -3,9 +3,18 @@
   "package": "com.tozyx.actionlimits.internal.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CrafterBlockMixin",
+    "compat.ae2.Ae2CraftingPatternMixin",
+    "compat.ae2.Ae2CraftingTermSlotMixin",
+    "compat.ae2.Ae2PatternProviderMixin",
+    "compat.create.CreateRecipeGridHandlerMixin",
+    "compat.refinedstorage.RsCraftingGridResultSlotMixin",
+    "compat.refinedstorage.RsPatternResolverMixin",
+    "compat.sophisticatedcore.SophisticatedCraftingUpgradeMixin",
     "CraftingMenuMixin",
     "CraftingQuickMoveMixin",
     "MinecraftServerMixin",
+    "ReloadableResourcesAccessor",
     "ResultSlotMixin"
   ],
   "injectors": {

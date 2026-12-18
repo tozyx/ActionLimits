@@ -6,6 +6,8 @@
   "commands.actionlimits.craft.query.success": "玩家：%1$s\n规则 ID：%2$s\n计数单位：%3$s\n已使用：%4$s\n限制上限：%5$s\n剩余：%6$s",
   "commands.actionlimits.craft.info.header": "规则 ID：%s",
   "commands.actionlimits.craft.info.unit": "计数单位：%s",
+  "commands.actionlimits.craft.info.deny": "自动合成：禁止",
+  "commands.actionlimits.craft.info.ignore": "自动合成：忽略本规则",
   "commands.actionlimits.craft.info.limit": "限制上限：%s",
   "commands.actionlimits.craft.info.recipe": "匹配类型：配方\n目标配方：%s",
   "commands.actionlimits.craft.info.output": "匹配类型：产物\n目标物品：%s",

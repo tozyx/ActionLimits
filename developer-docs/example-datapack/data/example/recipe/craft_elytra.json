@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["P P", "PNP", "P P"],
+  "key": {
+    "P": { "item": "minecraft:phantom_membrane" },
+    "N": { "item": "minecraft:nether_star" }
+  },
+  "result": { "id": "minecraft:elytra" }
+}

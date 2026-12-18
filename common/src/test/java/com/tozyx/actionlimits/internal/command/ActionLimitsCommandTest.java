@@ -3,6 +3,7 @@ package com.tozyx.actionlimits.internal.command;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.tozyx.actionlimits.api.craft.AutomationPolicy;
 import com.tozyx.actionlimits.api.craft.CountUnit;
 import com.tozyx.actionlimits.api.craft.CraftLimitRule;
 import com.tozyx.actionlimits.api.craft.matcher.OutputItemMatcher;
@@ -231,17 +232,17 @@ class ActionLimitsCommandTest extends IsolatedProviders {
         rules.add(rule);
         assertEquals(1, dispatcher.execute(INFO + "demo:shared", source));
         assertEquals(List.of("Rule ID: demo:shared", "Matcher: Recipe", "Recipes: demo:a, demo:z",
-                "Count Unit: Crafts", "Limit: 7"), String.join("\n", replies).lines().toList());
+                "Count Unit: Crafts", "Limit: 7", "Automation: Blocked"), String.join("\n", replies).lines().toList());
     }
 
     @Test
     void showsOutputItemsAndItemLimit() throws CommandSyntaxException {
         var rule = new CraftLimitRule(ResourceLocation.parse("demo:wood"),
-                new OutputItemMatcher(Set.of(ResourceLocation.parse("minecraft:stick"))), CountUnit.ITEMS, 12);
+                new OutputItemMatcher(Set.of(ResourceLocation.parse("minecraft:stick"))), CountUnit.ITEMS, 12, AutomationPolicy.IGNORE);
         rules.add(rule);
         dispatcher.execute(INFO + rule.id(), source);
         assertEquals(List.of("Rule ID: demo:wood", "Matcher: Output Item", "Items: minecraft:stick",
-                "Count Unit: Items", "Limit: 12"), String.join("\n", replies).lines().toList());
+                "Count Unit: Items", "Limit: 12", "Automation: Rule ignored"), String.join("\n", replies).lines().toList());
     }
 
     @Test

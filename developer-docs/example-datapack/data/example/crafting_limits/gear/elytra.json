@@ -1,0 +1,6 @@
+{
+  "recipes": ["example:craft_elytra"],
+  "limit": 1,
+  "count_unit": "crafts",
+  "automation": "deny"
+}

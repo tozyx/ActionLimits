@@ -13,8 +13,7 @@ import java.util.*;
 import static com.tozyx.actionlimits.ActionLimits.LOGGER;
 
 public class CraftLimitManager {
-    //[ruleId ruleMap[ruleId recipeId countType maxNum]]
-    private final Map<ResourceLocation, CraftLimitRule> rules = new HashMap<>();
+    private final Map<ResourceLocation, CraftLimitRule> rules = new LinkedHashMap<>();
 
     // Rules indexed by recipe ID.
     private final Map<ResourceLocation, List<CraftLimitRule>> recipeIndex = new HashMap<>();
@@ -31,7 +30,18 @@ public class CraftLimitManager {
         return rules.size();
     }
 
+    /** Build a replacement without reopening registration on the active manager. */
+    public static CraftLimitManager build(Collection<CraftLimitRule> staticRules,
+                                          Collection<CraftLimitRule> dynamicRules) {
+        var manager = new CraftLimitManager();
+        staticRules.forEach(manager::register);
+        dynamicRules.forEach(manager::register);
+        manager.freeze();
+        return manager;
+    }
+
     void freeze() {
+        recipeIndex.replaceAll((id, matches) -> List.copyOf(matches));
         frozen = true;
     }
 
@@ -70,30 +80,29 @@ public class CraftLimitManager {
                 ruleId, rule.countUnit(), rule.limit());
     }
 
-    //find limit rule by recipeId or outputItem
+    /** Returns an immutable snapshot, reusing frozen recipe lists for ID-only rules. */
     public List<CraftLimitRule> findByMatcher(ResourceLocation recipeId, ItemStack output) {
         Objects.requireNonNull(recipeId, "recipeId must not be null");
         Objects.requireNonNull(output, "output must not be null");
 
-        //recipe rules
-        List<CraftLimitRule> matches = new ArrayList<>(recipeIndex.getOrDefault(recipeId, List.of()));
+        var byRecipe = recipeIndex.getOrDefault(recipeId, List.of());
+        if (outputIndex.isEmpty() && customRules.isEmpty()) {
+            return frozen ? byRecipe : List.copyOf(byRecipe);
+        }
 
-        //item rules
-        if (!output.isEmpty()) {
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(output.getItem());
+        var matches = new ArrayList<>(byRecipe);
+        if (!outputIndex.isEmpty() && !output.isEmpty()) {
+            var itemId = BuiltInRegistries.ITEM.getKey(output.getItem());
             matches.addAll(outputIndex.getOrDefault(itemId, List.of()));
         }
-        //custom rules
-        for (CraftLimitRule rule : customRules) {
+        for (var rule : customRules) {
             if (rule.matcher().matches(recipeId, output)) {
                 matches.add(rule);
             }
         }
-
         return List.copyOf(matches);
     }
 
-    //find recipe rule by ruleId(key)
     public Optional<CraftLimitRule> findById(ResourceLocation ruleId) {
         Objects.requireNonNull(ruleId, "ruleId must not be null");
         return Optional.ofNullable(rules.get(ruleId));
