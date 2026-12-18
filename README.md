@@ -1,6 +1,6 @@
 # Action Limits
 
-[简体中文](README.zh-CN.md) · [Developer guide](developer-docs/README.md)
+[简体中文](README.zh-CN.md) · [Developer guide](developer-docs/README.md) · [Wiki](https://github.com/tozyx/ActionLimits/wiki/Home)
 
 **Minecraft Java 1.21.1 · Java 21 · Fabric / NeoForge · In development**
 
@@ -28,4 +28,4 @@ This Architectury project uses Gradle. Run the common tests and both builds, the
 
 Replace `runClient` with `runServer` for a development server. Use `./gradlew` on Linux and macOS. Find the jars in `fabric/build/libs` and `neoforge/build/libs`.
 
-[All Rights Reserved](LICENSE)
+[GPL-3.0-only with the Minecraft linking exception](LICENSE)

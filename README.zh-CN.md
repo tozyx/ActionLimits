@@ -1,6 +1,6 @@
 # Action Limits
 
-[English](README.md) · [开发文档](developer-docs/README.zh-CN.md)
+[English](README.md) · [开发文档](developer-docs/README.zh-CN.md) · [Wiki](https://github.com/tozyx/ActionLimits/wiki/Home-zh-CN)
 
 **Minecraft Java 1.21.1 · Java 21 · Fabric / NeoForge · 开发中**
 
@@ -28,4 +28,4 @@ Action Limits 为附属模组和整合包提供每位玩家独立的合成额度
 
 开发服务器使用 `runServer` 替换 `runClient`。Linux 和 macOS 使用 `./gradlew`。构建产物位于 `fabric/build/libs` 和 `neoforge/build/libs`。
 
-[All Rights Reserved](LICENSE)
+[GPL-3.0-only（附 Minecraft 链接例外）](LICENSE)

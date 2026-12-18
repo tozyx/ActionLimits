@@ -1,0 +1,48 @@
+name: Sync developer docs to Wiki
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'developer-docs/**'
+      - '.github/scripts/sync_wiki.py'
+      - '.github/workflows/sync-wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master' && github.repository == 'tozyx/ActionLimits'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          persist-credentials: false
+      - name: Publish changed pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          wiki="$RUNNER_TEMP/wiki"
+          wiki_git() {
+            git -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' "$@"
+          }
+          wiki_git clone "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.wiki.git" "$wiki"
+          python3 .github/scripts/sync_wiki.py "$wiki"
+          cd "$wiki"
+          git add -A -- '*.md'
+          if git diff --cached --quiet; then
+            echo "Wiki is up to date"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Sync developer docs from $(git -C "$GITHUB_WORKSPACE" rev-parse --short HEAD)"
+          wiki_git push origin HEAD

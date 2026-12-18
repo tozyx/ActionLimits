@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "Action Limits",
   "description": "Per-player action limits, starting with crafting.",
-  "license": "All Rights Reserved",
+  "license": "GPL-3.0-only",
   "environment": "*",
   "entrypoints": {
     "main": [
