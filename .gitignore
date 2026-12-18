@@ -14,3 +14,4 @@ replay_pid*.log
 .env
 .env.*
 !.env.example
+/common/logs/

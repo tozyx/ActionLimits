@@ -1,0 +1,16 @@
+{
+  "commands.actionlimits.craft.error.unknown_rule": "Unknown crafting rule: %s",
+  "commands.actionlimits.craft.error.amount_exceeds_limit": "Amount %1$s exceeds the rule limit of %2$s",
+  "commands.actionlimits.craft.set.success": "Updated crafting usage for %1$s [%2$s]: %3$s -> %4$s",
+  "commands.actionlimits.craft.reset.success": "Reset crafting usage for %1$s [%2$s]: %3$s -> 0",
+  "commands.actionlimits.craft.query.success": "Player: %1$s\nRule ID: %2$s\nCount Unit: %3$s\nUsed: %4$s\nLimit: %5$s\nRemaining: %6$s",
+  "commands.actionlimits.craft.info.header": "Rule ID: %s",
+  "commands.actionlimits.craft.info.unit": "Count Unit: %s",
+  "commands.actionlimits.craft.info.limit": "Limit: %s",
+  "commands.actionlimits.craft.info.recipe": "Matcher: Recipe\nRecipes: %s",
+  "commands.actionlimits.craft.info.output": "Matcher: Output Item\nItems: %s",
+  "commands.actionlimits.craft.info.custom": "Matcher: Custom",
+  "actionlimits.count_unit.crafts": "Crafts",
+  "actionlimits.count_unit.items": "Items",
+  "commands.actionlimits.craft.rules.header": "Registered crafting rules: %s"
+}

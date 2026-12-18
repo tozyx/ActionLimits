@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.tozyx.actionlimits.internal.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CraftingMenuMixin",
+    "CraftingQuickMoveMixin",
+    "MinecraftServerMixin",
+    "ResultSlotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "commands.actionlimits.craft.error.unknown_rule": "未知的合成限制规则：%s",
+  "commands.actionlimits.craft.error.amount_exceeds_limit": "设置的数量 %1$s 超过了规则上限 %2$s",
+  "commands.actionlimits.craft.set.success": "已修改玩家 %1$s 的合成记录 [%2$s]：%3$s → %4$s",
+  "commands.actionlimits.craft.reset.success": "已重置玩家 %1$s 的合成记录 [%2$s]：%3$s → 0",
+  "commands.actionlimits.craft.query.success": "玩家：%1$s\n规则 ID：%2$s\n计数单位：%3$s\n已使用：%4$s\n限制上限：%5$s\n剩余：%6$s",
+  "commands.actionlimits.craft.info.header": "规则 ID：%s",
+  "commands.actionlimits.craft.info.unit": "计数单位：%s",
+  "commands.actionlimits.craft.info.limit": "限制上限：%s",
+  "commands.actionlimits.craft.info.recipe": "匹配类型：配方\n目标配方：%s",
+  "commands.actionlimits.craft.info.output": "匹配类型：产物\n目标物品：%s",
+  "commands.actionlimits.craft.info.custom": "匹配类型：自定义",
+  "actionlimits.count_unit.crafts": "合成次数",
+  "actionlimits.count_unit.items": "产物数量",
+  "commands.actionlimits.craft.rules.header": "已注册的合成限制规则：%s"
+}

@@ -10,7 +10,7 @@ configurations {
     }
     compileClasspath.extendsFrom common
     runtimeClasspath.extendsFrom common
-    named("development${project.name == 'fabric' ? 'Fabric' : 'NeoForge'}") {
+    named("development${project.name == 'fabric' ? 'Fabric' : 'NeoForge'}"){
         extendsFrom common
     }
 }
@@ -20,7 +20,7 @@ processResources {
                       fabric_loader_min_version: rootProject.fabric_loader_min_version,
                       neoforge_version: rootProject.neoforge_version]
     inputs.properties properties
-    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand properties }
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']){ expand properties }
 }
 
 shadowJar {

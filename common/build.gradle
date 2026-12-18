@@ -4,12 +4,25 @@ architectury {
 
 dependencies {
     modCompileOnly "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    //test dependencies
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-tasks.named('processResources') {
+repositories {
+    mavenCentral()
+}
+
+tasks.named('processResources'){
     from(rootProject.file('LICENSE'))
 }
 
-tasks.named('sourcesJar') {
+tasks.named('sourcesJar'){
     from(rootProject.file('LICENSE'))
+}
+
+tasks.named('test'){
+    useJUnitPlatform()
 }

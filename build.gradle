@@ -29,10 +29,10 @@ subprojects {
     }
 }
 
-tasks.named('build') {
+tasks.named('build'){
     dependsOn ':fabric:build', ':neoforge:build'
 }
 
-tasks.named('clean') {
+tasks.named('clean'){
     dependsOn ':common:clean', ':fabric:clean', ':neoforge:clean'
 }
