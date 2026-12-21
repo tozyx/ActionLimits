@@ -37,6 +37,7 @@ jobs:
           repository: tozyx/maven
           ref: main
           path: maven-site
+          fetch-depth: 0
           ssh-key: ${{ secrets.MAVEN_DEPLOY_KEY }}
       - name: Publish, verify and push the repository
         run: |
@@ -45,8 +46,9 @@ jobs:
           bash gradlew --no-daemon publishAllPublicationsToPagesRepository -PpagesDir="$GITHUB_WORKSPACE/maven-site/docs"
           python3 .github/scripts/verify_maven.py maven-site/docs
           cd maven-site
+          python3 generate_index.py
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- docs/com/tozyx/actionlimits
+          git add -- docs/index.html docs/com
           git commit -m "Publish Action Limits $GITHUB_REF_NAME from $GITHUB_SHA"
           git push origin HEAD:main
