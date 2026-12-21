@@ -16,33 +16,57 @@ Action Limits 为附属模组和整合包提供每位玩家独立的合成额度
 
 整合包作者可从[数据包规则](developer-docs/datapack/README.zh-CN.md)中的一次性鞘翅示例开始，或使用 [KubeJS 脚本](developer-docs/kubejs/README.zh-CN.md)。附属模组开发者请参阅 [Java API](developer-docs/api/README.zh-CN.md)。
 
-## Maven 依赖
+## 附属模组开发
 
-将以下配置添加到 Architectury 附属模组的根 `build.gradle`。默认使用 [GitHub Pages](https://tozyx.github.io/maven/)。如需切换到 [Cloudflare Pages 备用源](https://tozyx-maven.pages.dev/)，在 `gradle.properties` 中加入 `tozyx_maven_url=https://tozyx-maven.pages.dev/`，然后刷新 Gradle 项目。移除该属性即可切回主源。
+[Elytra Once](https://github.com/tozyx/ElytraOnce) 是一个采用 **Architectury 双平台架构（Fabric 和 NeoForge）** 的示例附属模组。它在 Common 中注册一条共享规则，让每位玩家在同一存档中只能用该配方合成一次鞘翅。
+
+| 项目架构 | Action Limits 依赖 |
+| --- | --- |
+| [Architectury](developer-docs/api/README.zh-CN.md#architectury) | Common 编译公共代码，Fabric 和 NeoForge 模块各引入对应平台包 |
+| [Fabric Loom](developer-docs/api/README.zh-CN.md#fabric-loom) | 只引入 Fabric 包 |
+| [NeoForge ModDevGradle](developer-docs/api/README.zh-CN.md#moddevgradle) | 只引入 NeoForge 包 |
+
+单平台项目将以下仓库配置写入 `build.gradle`。Architectury 项目将整个配置块放入根构建脚本的 `subprojects { ... }` 中。
 
 ```groovy
-subprojects {
-    repositories {
-        maven {
-            url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
-            content { includeGroup 'com.tozyx.actionlimits' }
-        }
+repositories {
+    maven {
+        url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
+        content { includeGroup 'com.tozyx.actionlimits' }
     }
 }
 ```
 
-将对应的一行加入各模块的 `dependencies` 块。两个平台包都已包含公共代码，`common` 只用于编译。另行配置加载器和 Fabric API。
+默认使用 [GitHub Pages](https://tozyx.github.io/maven/)。如需切换到 [Cloudflare 镜像](https://tozyx-maven.pages.dev/)，在 `gradle.properties` 中添加 `tozyx_maven_url=https://tozyx-maven.pages.dev/` 并刷新 Gradle。
+
+按项目类型将对应的依赖行放入各模块的 `dependencies` 块。
+
+### Architectury · Fabric + NeoForge
 
 ```groovy
 // common/build.gradle
-modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.0'
+modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.1'
 
 // fabric/build.gradle
-modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.0'
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.1'
 
 // neoforge/build.gradle
-modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
+modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.1'
 ```
+
+### Fabric Loom
+
+```groovy
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.1'
+```
+
+### NeoForge ModDevGradle
+
+```groovy
+implementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.1'
+```
+
+还需在加载器元数据中声明必需依赖 `actionlimits`。入口和规则注册见 [API 指南](developer-docs/api/README.zh-CN.md)。
 
 ## 本地开发
 

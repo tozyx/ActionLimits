@@ -6,14 +6,24 @@
 
 Action Limits 按**世界存档、玩家 UUID 和规则 ID** 记录用量。同一存档的不同维度共用额度。附属模组提供规则，前置负责在支持的合成流程中校验、记账和保存。
 
-1. 在开发环境中将匹配平台与版本的 Action Limits 加入编译和运行依赖。Fabric 还需要 Fabric API。下方示例使用 Mojang 映射。
-2. 在附属模组的 `fabric.mod.json` 的 `depends` 或 `META-INF/neoforge.mods.toml` 的必需依赖中声明 `actionlimits`。在测试实例中安装对应平台的前置模组。
-3. 只依赖 `com.tozyx.actionlimits.api.craft` 及其 `matcher` 子包。`internal` 下的类可能随实现变化。
-4. 将[完整示例](#example)放入附属模组，在 Fabric 的 `onInitialize()` 或 NeoForge 的模组构造函数中调用一次 `ExampleLimits.init()`。如果已有公共初始化入口，只在那里调用一次。
+[Elytra Once](https://github.com/tozyx/ElytraOnce) 是一个采用 **Architectury 双平台架构（Fabric 和 NeoForge）** 的示例附属模组。它在 Common 中注册一条共享规则，让每位玩家在同一存档中只能用该配方合成一次鞘翅。
 
-## Maven 依赖
+以下示例适用于 Minecraft 1.21.1、Java 21 和 Gradle Groovy DSL。两个平台包都包含公共 API，单平台项目只选一行。
 
-将以下配置添加到 Architectury 附属模组的根 `build.gradle`。默认使用 [GitHub Pages](https://tozyx.github.io/maven/)。如需切换到 [Cloudflare Pages 备用源](https://tozyx-maven.pages.dev/)，在 `gradle.properties` 中加入 `tozyx_maven_url=https://tozyx-maven.pages.dev/`，然后刷新 Gradle 项目。移除该属性即可切回主源。
+| 项目架构 | Action Limits 依赖 |
+| --- | --- |
+| [Architectury](#architectury) | Common 编译公共代码，Fabric 和 NeoForge 模块各引入对应平台包 |
+| [Fabric Loom](#fabric-loom) | 只引入 Fabric 包 |
+| [NeoForge ModDevGradle](#moddevgradle) | 只引入 NeoForge 包 |
+
+默认使用 [GitHub Pages](https://tozyx.github.io/maven/)。如需切换到 [Cloudflare 镜像](https://tozyx-maven.pages.dev/)，在 `gradle.properties` 中添加 `tozyx_maven_url=https://tozyx-maven.pages.dev/` 并刷新 Gradle。
+
+游戏中需安装对应平台的 Action Limits。Fabric 还需要 Fabric API。示例采用 Mojang 映射，只使用 `com.tozyx.actionlimits.api.craft` 和其 `matcher` 子包。
+
+<a id="architectury"></a>
+## Architectury · Fabric + NeoForge
+
+在根 `build.gradle` 中为三个子项目配置仓库。
 
 ```groovy
 subprojects {
@@ -26,17 +36,78 @@ subprojects {
 }
 ```
 
-将对应的一行加入各模块的 `dependencies` 块。两个平台包都已包含公共代码，`common` 只用于编译。另行配置加载器和 Fabric API。
+将下面三行分别放入对应模块的 `dependencies` 块。Common 只在编译时需要 API，两个平台模块分别提供开发运行时所需的前置模组。
 
 ```groovy
 // common/build.gradle
-modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.0'
+modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.1'
 
 // fabric/build.gradle
-modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.0'
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.1'
 
 // neoforge/build.gradle
-modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
+modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.1'
+```
+
+在公共类 [ElytraOnce.java](https://github.com/tozyx/ElytraOnce/blob/main/common/src/main/java/com/tozyx/elytraonce/ElytraOnce.java) 中注册规则。运行时由当前平台入口调用一次 `ElytraOnce.init()`，见 [ElytraOnceFabric](https://github.com/tozyx/ElytraOnce/blob/main/fabric/src/main/java/com/tozyx/elytraonce/fabric/ElytraOnceFabric.java) 和 [ElytraOnceNeoForge](https://github.com/tozyx/ElytraOnce/blob/main/neoforge/src/main/java/com/tozyx/elytraonce/neoforge/ElytraOnceNeoForge.java)。两个平台的元数据分别按下文配置。
+
+<a id="fabric-loom"></a>
+## Fabric Loom
+
+仅开发 Fabric 时，在 `build.gradle` 中添加仓库和 Fabric 依赖。
+
+```groovy
+repositories {
+    maven {
+        url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
+        content { includeGroup 'com.tozyx.actionlimits' }
+    }
+}
+```
+
+```groovy
+dependencies {
+    modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.1'
+}
+```
+
+将以下依赖合并到 [fabric.mod.json](https://github.com/tozyx/ElytraOnce/blob/main/fabric/src/main/resources/fabric.mod.json) 的 `depends` 中。在 `ModInitializer.onInitialize()` 中调用 `ElytraOnce.init()`。
+
+```json
+{
+  "depends": { "actionlimits": ">=0.1.1" }
+}
+```
+
+<a id="moddevgradle"></a>
+## NeoForge ModDevGradle
+
+单平台 NeoForge 项目使用 ModDevGradle 时，在 `build.gradle` 中用 `implementation` 引入 NeoForge 包。上面 Architectury 示例的 NeoForge 模块使用 Loom，因此写作 `modImplementation`。
+
+```groovy
+repositories {
+    maven {
+        url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
+        content { includeGroup 'com.tozyx.actionlimits' }
+    }
+}
+```
+
+```groovy
+dependencies {
+    implementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.1'
+}
+```
+
+在 `@Mod` 类的构造函数中调用 `ElytraOnce.init()`。将以下内容追加到 [META-INF/neoforge.mods.toml](https://github.com/tozyx/ElytraOnce/blob/main/neoforge/src/main/resources/META-INF/neoforge.mods.toml)，把 `elytraonce` 换成自己的模组 ID。
+
+```toml
+[[dependencies.elytraonce]]
+modId = "actionlimits"
+type = "required"
+versionRange = "[0.1.1,)"
+ordering = "AFTER"
+side = "BOTH"
 ```
 
 ## 通过 Maven Local 联调
@@ -45,18 +116,20 @@ modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
 
 在 Action Limits 根目录使用 Java 21 运行 `./gradlew publishToMavenLocal`（Windows 使用 `.\gradlew.bat publishToMavenLocal`）。该任务将三个模块的正式 JAR、源码 JAR 和 POM 写入本机 Maven 仓库。修改前置后重新发布，并刷新附属模组的 Gradle 项目。
 
-## 用一条规则限制鞘翅
+## Elytra Once 配方
 
-示例只限制工作台配方 `example:craft_elytra`。每名玩家在同一存档中可手动合成一次，受支持的自动化设备不能执行该配方。其他产出鞘翅的配方不受这条规则影响。请通过附属模组、数据包或 KubeJS 单独添加配方，并在注册规则时填写实际配方 ID。单独添加配方不会自动注册限制。
+[配方 JSON](https://github.com/tozyx/ElytraOnce/blob/main/common/src/main/resources/data/elytraonce/recipe/craft_elytra.json) 位于 Common 中，文件路径决定配方 ID。
+
+示例只限制工作台配方 `elytraonce:craft_elytra`。每名玩家在同一存档中可手动合成一次，受支持的自动化设备不能执行该配方。其他产出鞘翅的配方不受这条规则影响。请通过附属模组、数据包或 KubeJS 单独添加配方，并在注册规则时填写实际配方 ID。单独添加配方不会自动注册限制。
 
 建议使用有序、不可压缩的配方。参阅[兼容范围与绕过风险](../compat/README.zh-CN.md#bypasses)。
 
 | ID | 示例 | 用途 |
 |---|---|---|
-| Provider ID | `example:craft_rules` | 标识一组注册回调，每个 Provider ID 只能登记一次 |
-| 规则 ID | `example:elytra_once` | 标识持久化额度，必须在所有 Provider 之间唯一 |
+| Provider ID | `elytraonce:craft_rules` | 标识一组注册回调，每个 Provider ID 只能登记一次 |
+| 规则 ID | `elytraonce:elytra_once` | 标识持久化额度，必须在所有 Provider 之间唯一 |
 | 物品 ID | `minecraft:elytra` | 供产物匹配器查找物品 |
-| 配方 ID | `example:craft_elytra` | 仅按配方限制时，填写实际加载的配方 ID |
+| 配方 ID | `elytraonce:craft_elytra` | 仅按配方限制时，填写实际加载的配方 ID |
 
 同一条规则匹配多个配方或物品时，这些目标共用一个计数器。需要独立额度时使用不同规则 ID。调整上限可以保留原 ID。更换计数单位或改变规则含义时，请规划数据迁移或使用新 ID，旧记录不会自动换算。
 
@@ -84,11 +157,12 @@ modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
 <a id="example"></a>
 ## 完整示例
 
-`ExampleLimits.java` · 将示例包名替换为附属模组的包名。
+下面的 `ElytraOnce.java` 在示例附属模组的注册逻辑上增加了两个可选查询方法。创建自己的模组时，请替换包名和命名空间。
 
 ```java
-package example;
+package com.tozyx.elytraonce;
 
+import com.tozyx.actionlimits.api.craft.AutomationPolicy;
 import com.tozyx.actionlimits.api.craft.CountUnit;
 import com.tozyx.actionlimits.api.craft.CraftLimitRule;
 import com.tozyx.actionlimits.api.craft.CraftLimitsApi;
@@ -102,16 +176,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-public final class ExampleLimits {
-    private static final ResourceLocation PROVIDER = ResourceLocation.parse("example:craft_rules");
-    private static final ResourceLocation RULE = ResourceLocation.parse("example:elytra_once");
-    private static final ResourceLocation RECIPE = ResourceLocation.parse("example:craft_elytra");
+public final class ElytraOnce {
+    public static final String MOD_ID = "elytraonce";
+    private static final ResourceLocation PROVIDER = ResourceLocation.parse("elytraonce:craft_rules");
+    private static final ResourceLocation RULE = ResourceLocation.parse("elytraonce:elytra_once");
+    private static final ResourceLocation RECIPE = ResourceLocation.parse("elytraonce:craft_elytra");
 
-    private ExampleLimits() {}
+    private ElytraOnce() {}
 
     public static void init() {
         CraftLimitsApi.registerRules(PROVIDER, registrar -> registrar.register(
-                new CraftLimitRule(RULE, new RecipeMatcher(Set.of(RECIPE)), CountUnit.CRAFTS, 1)
+                new CraftLimitRule(RULE, new RecipeMatcher(Set.of(RECIPE)), CountUnit.CRAFTS, 1, AutomationPolicy.DENY)
         ));
     }
 
@@ -155,8 +230,8 @@ public final class ExampleLimits {
 
 ```mcfunction
 /actionlimits craft rules
-/actionlimits craft info example:elytra_once
-/actionlimits craft query example:elytra_once
+/actionlimits craft info elytraonce:elytra_once
+/actionlimits craft query elytraonce:elytra_once
 ```
 
 首次合成前应剩余 1 次，领取产物后应剩余 0 次。重启同一存档再次查询，仍应为 0。

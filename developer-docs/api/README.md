@@ -6,14 +6,24 @@
 
 Action Limits tracks usage by **world save, player UUID and rule ID**. Dimensions in the same save share usage. Your add-on supplies rules. Action Limits checks and records crafts that pass through its supported crafting hooks.
 
-1. Add the matching Action Limits build to your development compile and runtime dependencies. Fabric also requires Fabric API. The example uses Mojang mappings.
-2. Declare `actionlimits` as a required dependency in your add-on's `fabric.mod.json` under `depends` or in `META-INF/neoforge.mods.toml`. Install the matching platform build in the test instance.
-3. Import only `com.tozyx.actionlimits.api.craft` and its `matcher` subpackage. Classes under `internal` may change.
-4. Copy the [example](#example) into your add-on. Call `ExampleLimits.init()` once from Fabric's `onInitialize()` or the NeoForge mod constructor. If you have a shared initializer, call it there only.
+[Elytra Once](https://github.com/tozyx/ElytraOnce) is an **Architectury add-on targeting both Fabric and NeoForge**. It registers one shared rule in Common. Each player can craft one elytra per save using its recipe.
 
-## Maven dependencies
+Use the Groovy snippets for your project type (Minecraft 1.21.1, Java 21). Each platform jar already contains the API.
 
-Add this to the root `build.gradle` of your Architectury add-on. The default is [GitHub Pages](https://tozyx.github.io/maven/). To use the [Cloudflare Pages mirror](https://tozyx-maven.pages.dev/), set `tozyx_maven_url=https://tozyx-maven.pages.dev/` in `gradle.properties` and reload Gradle. Remove the property to switch back.
+| Project | Action Limits dependency |
+| --- | --- |
+| [Architectury](#architectury) | Common for compilation, plus the matching build in each platform module |
+| [Fabric Loom](#fabric-loom) | Fabric only |
+| [NeoForge ModDevGradle](#moddevgradle) | NeoForge only |
+
+The default is [GitHub Pages](https://tozyx.github.io/maven/). To use the [Cloudflare mirror](https://tozyx-maven.pages.dev/), set `tozyx_maven_url=https://tozyx-maven.pages.dev/` in `gradle.properties` and reload Gradle.
+
+Install the matching Action Limits jar in the game. Fabric also requires Fabric API. Use the public package `com.tozyx.actionlimits.api.craft` and its `matcher` subpackage. Examples use Mojang mappings.
+
+<a id="architectury"></a>
+## Architectury · Fabric + NeoForge
+
+Configure all three subprojects in the root `build.gradle`.
 
 ```groovy
 subprojects {
@@ -26,17 +36,78 @@ subprojects {
 }
 ```
 
-Add the matching line to each module’s `dependencies` block. Both platform jars include the shared code. Use `common` only for compilation. Configure the loader and Fabric API separately.
+Add each line to the indicated module’s `dependencies` block. The Common dependency is compile-only. Each platform dependency supplies the running mod in development.
 
 ```groovy
 // common/build.gradle
-modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.0'
+modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.1'
 
 // fabric/build.gradle
-modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.0'
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.1'
 
 // neoforge/build.gradle
-modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
+modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.1'
+```
+
+Register the rule in [ElytraOnce.java](https://github.com/tozyx/ElytraOnce/blob/main/common/src/main/java/com/tozyx/elytraonce/ElytraOnce.java). Call `ElytraOnce.init()` once from the active entry point, either [ElytraOnceFabric](https://github.com/tozyx/ElytraOnce/blob/main/fabric/src/main/java/com/tozyx/elytraonce/fabric/ElytraOnceFabric.java) or [ElytraOnceNeoForge](https://github.com/tozyx/ElytraOnce/blob/main/neoforge/src/main/java/com/tozyx/elytraonce/neoforge/ElytraOnceNeoForge.java). Apply both metadata examples below, one per platform.
+
+<a id="fabric-loom"></a>
+## Fabric Loom
+
+For a Fabric-only project, add the repository and Fabric dependency in `build.gradle`.
+
+```groovy
+repositories {
+    maven {
+        url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
+        content { includeGroup 'com.tozyx.actionlimits' }
+    }
+}
+```
+
+```groovy
+dependencies {
+    modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.1'
+}
+```
+
+Merge the following entry into `depends` in [fabric.mod.json](https://github.com/tozyx/ElytraOnce/blob/main/fabric/src/main/resources/fabric.mod.json). Call `ElytraOnce.init()` in `ModInitializer.onInitialize()`.
+
+```json
+{
+  "depends": { "actionlimits": ">=0.1.1" }
+}
+```
+
+<a id="moddevgradle"></a>
+## NeoForge ModDevGradle
+
+For a NeoForge-only project using ModDevGradle, add the repository and use `implementation` in `build.gradle`. Architectury Loom uses `modImplementation` as shown above.
+
+```groovy
+repositories {
+    maven {
+        url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
+        content { includeGroup 'com.tozyx.actionlimits' }
+    }
+}
+```
+
+```groovy
+dependencies {
+    implementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.1'
+}
+```
+
+Call `ElytraOnce.init()` in the `@Mod` constructor. Append this block to [META-INF/neoforge.mods.toml](https://github.com/tozyx/ElytraOnce/blob/main/neoforge/src/main/resources/META-INF/neoforge.mods.toml). Replace `elytraonce` with your own mod ID.
+
+```toml
+[[dependencies.elytraonce]]
+modId = "actionlimits"
+type = "required"
+versionRange = "[0.1.1,)"
+ordering = "AFTER"
+side = "BOTH"
 ```
 
 ## Local development with Maven Local
@@ -45,18 +116,20 @@ For local builds, replace the `maven { ... }` block above with `mavenLocal()` an
 
 Run `./gradlew publishToMavenLocal` on Java 21 from the Action Limits root (`.\gradlew.bat publishToMavenLocal` on Windows). This installs the release jar, sources and POM for each module in your local Maven repository. After changing Action Limits, publish again and refresh the add-on’s Gradle project.
 
-## Limit elytra crafting
+## Elytra Once recipe
 
-The example limits only `example:craft_elytra` to one manual craft per player per save and blocks it on supported automated machines. Other elytra recipes remain unaffected by this rule. Supply the recipe through an add-on, data pack or KubeJS and register the rule using the actual recipe ID. Adding a recipe alone does not register a limit.
+The [recipe JSON](https://github.com/tozyx/ElytraOnce/blob/main/common/src/main/resources/data/elytraonce/recipe/craft_elytra.json) lives in Common. Its path determines the recipe ID.
+
+The example limits only `elytraonce:craft_elytra` to one manual craft per player per save and blocks it on supported automated machines. Other elytra recipes remain unaffected by this rule. Supply the recipe through an add-on, data pack or KubeJS and register the rule using the actual recipe ID. Adding a recipe alone does not register a limit.
 
 Prefer shaped, non-compressible recipes. See [compatibility and bypass risks](../compat/README.md#bypasses).
 
 | ID | Example | Purpose |
 |---|---|---|
-| Provider ID | `example:craft_rules` | Identifies a registration callback. Register each provider once. |
-| Rule ID | `example:elytra_once` | Persistent usage key. Must be unique across providers. |
+| Provider ID | `elytraonce:craft_rules` | Identifies a registration callback. Register each provider once. |
+| Rule ID | `elytraonce:elytra_once` | Persistent usage key. Must be unique across providers. |
 | Item ID | `minecraft:elytra` | Identifies the output item. |
-| Recipe ID | `example:craft_elytra` | Use the actual loaded recipe ID for recipe matching. |
+| Recipe ID | `elytraonce:craft_elytra` | Use the actual loaded recipe ID for recipe matching. |
 
 Targets in one rule share a counter. Use separate rule IDs for independent allowances. Keep the ID when adjusting the limit. If the unit or meaning changes, migrate existing data or choose a new ID. Historical counts are never converted automatically.
 
@@ -84,11 +157,12 @@ For manual-only restrictions, import `com.tozyx.actionlimits.api.craft.Automatio
 <a id="example"></a>
 ## Example
 
-`ExampleLimits.java` · Replace the package with your add-on's package.
+This version of `ElytraOnce.java` adds two optional query helpers to the sample. Replace the package and namespace for your own mod.
 
 ```java
-package example;
+package com.tozyx.elytraonce;
 
+import com.tozyx.actionlimits.api.craft.AutomationPolicy;
 import com.tozyx.actionlimits.api.craft.CountUnit;
 import com.tozyx.actionlimits.api.craft.CraftLimitRule;
 import com.tozyx.actionlimits.api.craft.CraftLimitsApi;
@@ -102,16 +176,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-public final class ExampleLimits {
-    private static final ResourceLocation PROVIDER = ResourceLocation.parse("example:craft_rules");
-    private static final ResourceLocation RULE = ResourceLocation.parse("example:elytra_once");
-    private static final ResourceLocation RECIPE = ResourceLocation.parse("example:craft_elytra");
+public final class ElytraOnce {
+    public static final String MOD_ID = "elytraonce";
+    private static final ResourceLocation PROVIDER = ResourceLocation.parse("elytraonce:craft_rules");
+    private static final ResourceLocation RULE = ResourceLocation.parse("elytraonce:elytra_once");
+    private static final ResourceLocation RECIPE = ResourceLocation.parse("elytraonce:craft_elytra");
 
-    private ExampleLimits() {}
+    private ElytraOnce() {}
 
     public static void init() {
         CraftLimitsApi.registerRules(PROVIDER, registrar -> registrar.register(
-                new CraftLimitRule(RULE, new RecipeMatcher(Set.of(RECIPE)), CountUnit.CRAFTS, 1)
+                new CraftLimitRule(RULE, new RecipeMatcher(Set.of(RECIPE)), CountUnit.CRAFTS, 1, AutomationPolicy.DENY)
         ));
     }
 
@@ -155,8 +230,8 @@ Run these commands with permission level 2 in a test world.
 
 ```mcfunction
 /actionlimits craft rules
-/actionlimits craft info example:elytra_once
-/actionlimits craft query example:elytra_once
+/actionlimits craft info elytraonce:elytra_once
+/actionlimits craft query elytraonce:elytra_once
 ```
 
 Expect one remaining craft before taking the output and zero afterward. Restart the same save and verify that zero remains.

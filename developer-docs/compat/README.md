@@ -11,7 +11,7 @@ Register rules by the actual recipe ID. A rule for `example:craft_elytra` follow
 | Mod | Player allowance | Automation policy |
 | --- | --- | --- |
 | Vanilla | Crafting table and inventory grid | Crafter |
-| Create | — | Mechanical Crafter |
+| Create | Crafting Blueprint (right-click and Shift + right-click) | Mechanical Crafter |
 | AE2 | Crafting Terminal, Wireless Crafting Terminal | Pattern Provider, Molecular Assembler |
 | RS | Crafting Grid | Autocrafter |
 | Sophisticated Backpacks and Storage | Crafting Upgrade including refill | — |
@@ -29,11 +29,16 @@ The elytra example uses `P P / PNP / P P`, where P is a phantom membrane and N i
 
 | Machine | Supported recipes | Behavior on denial |
 | --- | --- | --- |
+| Crafting Blueprint | The actual crafting recipe, including patterns set via JEI | Stop the batch and let Create return the current round’s ingredients |
 | Mechanical Crafter | Regular crafting recipes when enabled in Create, and mechanical crafting recipes | Create ejects the ingredients through its failure path |
 
-After Create selects a recipe, Action Limits checks the actual recipe ID and assembled output. Any matching `DENY` rule blocks the craft. A denied regular recipe cannot fall back to a mechanical recipe. `IGNORE` skips only that rule. Automated crafts never consume player allowances.
+**Crafting Blueprints** (Action Limits 0.1.1+) use the player’s allowance, even with `IGNORE`. Right-click checks one craft. Shift + right-click checks the actual recipe ID and output on every iteration. The crafting table and blueprint share usage for the same rule. Only delivered crafts count. Item-based rules use the original output count before insertion. Returning empty buckets or other remainders incurs no extra charge.
 
-**Verification** — We checked the bytecode of Create 6.0.10 for NeoForge and unit-tested the handlers. In-game Mixin application, crafting and ingredient ejection remain unverified. Other versions and Fabric ports have not been verified.
+For example, with two crafts remaining and ingredients for five, Shift + right-click should complete two crafts. The same player then has no crafts left for that recipe at either the table or the blueprint.
+
+**Mechanical Crafter** — After Create selects a recipe, Action Limits checks the actual recipe ID and assembled output. Any matching `DENY` rule blocks the craft. A denied regular recipe cannot fall back to a mechanical recipe. `IGNORE` skips only that rule. Automated crafts never consume player allowances.
+
+**Verification** — We checked the bytecode of Create 6.0.10 for NeoForge and unit-tested the handlers. Blueprint tests cover single and batch allowance checks and accounting. In-game Mixin application, JEI setup and actual ingredient returns remain unverified. Other versions and Fabric ports have not been verified.
 
 ## Applied Energistics 2 (AE2)
 

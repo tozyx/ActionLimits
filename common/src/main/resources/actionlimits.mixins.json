@@ -7,6 +7,7 @@
     "compat.ae2.Ae2CraftingPatternMixin",
     "compat.ae2.Ae2CraftingTermSlotMixin",
     "compat.ae2.Ae2PatternProviderMixin",
+    "compat.create.CreateBlueprintEntityMixin",
     "compat.create.CreateRecipeGridHandlerMixin",
     "compat.refinedstorage.RsCraftingGridResultSlotMixin",
     "compat.refinedstorage.RsPatternResolverMixin",

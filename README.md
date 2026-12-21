@@ -16,33 +16,57 @@ Action Limits gives mod and pack authors per-player crafting quotas. It ships wi
 
 Try the one-elytra-per-player example in [Data pack rules](developer-docs/datapack/README.md) or [KubeJS scripts](developer-docs/kubejs/README.md). For add-ons, see the [Java API](developer-docs/api/README.md).
 
-## Maven dependencies
+## Add-on development
 
-Add this to the root `build.gradle` of your Architectury add-on. The default is [GitHub Pages](https://tozyx.github.io/maven/). To use the [Cloudflare Pages mirror](https://tozyx-maven.pages.dev/), set `tozyx_maven_url=https://tozyx-maven.pages.dev/` in `gradle.properties` and reload Gradle. Remove the property to switch back.
+[Elytra Once](https://github.com/tozyx/ElytraOnce) is an **Architectury add-on targeting both Fabric and NeoForge**. It registers one shared rule in Common. Each player can craft one elytra per save using its recipe.
+
+| Project | Action Limits dependency |
+| --- | --- |
+| [Architectury](developer-docs/api/README.md#architectury) | Common for compilation, plus the matching build in each platform module |
+| [Fabric Loom](developer-docs/api/README.md#fabric-loom) | Fabric only |
+| [NeoForge ModDevGradle](developer-docs/api/README.md#moddevgradle) | NeoForge only |
+
+Add this repository to the single-platform `build.gradle`. For Architectury, put the same block inside `subprojects { ... }` in the root build script.
 
 ```groovy
-subprojects {
-    repositories {
-        maven {
-            url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
-            content { includeGroup 'com.tozyx.actionlimits' }
-        }
+repositories {
+    maven {
+        url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
+        content { includeGroup 'com.tozyx.actionlimits' }
     }
 }
 ```
 
-Add the matching line to each module’s `dependencies` block. Both platform jars include the shared code. Use `common` only for compilation. Configure the loader and Fabric API separately.
+The default is [GitHub Pages](https://tozyx.github.io/maven/). To use the [Cloudflare mirror](https://tozyx-maven.pages.dev/), set `tozyx_maven_url=https://tozyx-maven.pages.dev/` in `gradle.properties` and reload Gradle.
+
+Choose the matching lines for your module’s `dependencies` block.
+
+### Architectury · Fabric + NeoForge
 
 ```groovy
 // common/build.gradle
-modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.0'
+modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.1'
 
 // fabric/build.gradle
-modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.0'
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.1'
 
 // neoforge/build.gradle
-modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
+modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.1'
 ```
+
+### Fabric Loom
+
+```groovy
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.1'
+```
+
+### NeoForge ModDevGradle
+
+```groovy
+implementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.1'
+```
+
+Declare `actionlimits` as required in the loader metadata. See the [API guide](developer-docs/api/README.md) for entry points and registration.
 
 ## Local development
 
