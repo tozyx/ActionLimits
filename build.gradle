@@ -26,6 +26,13 @@ subprojects {
     apply plugin: 'maven-publish'
 
     publishing {
+        repositories {
+            maven {
+                name = 'pages'
+                url = rootProject.file(rootProject.findProperty('pagesDir') ?: 'build/pages').toURI()
+            }
+        }
+
         publications {
             mavenJava(MavenPublication) {
                 artifactId = project.base.archivesName.get().toLowerCase(Locale.ROOT)

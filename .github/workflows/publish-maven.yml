@@ -1,0 +1,52 @@
+name: Publish Maven release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actionlimits-maven
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'tozyx/ActionLimits' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check tag and build all modules
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          test "$GITHUB_REF_NAME" = "v$version"
+          bash gradlew --no-daemon build
+      - uses: actions/checkout@v4
+        with:
+          repository: tozyx/maven
+          ref: main
+          path: maven-site
+          ssh-key: ${{ secrets.MAVEN_DEPLOY_KEY }}
+      - name: Publish, verify and push the repository
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/verify_maven.py maven-site/docs --preflight
+          bash gradlew --no-daemon publishAllPublicationsToPagesRepository -PpagesDir="$GITHUB_WORKSPACE/maven-site/docs"
+          python3 .github/scripts/verify_maven.py maven-site/docs
+          cd maven-site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/com/tozyx/actionlimits
+          git commit -m "Publish Action Limits $GITHUB_REF_NAME from $GITHUB_SHA"
+          git push origin HEAD:main

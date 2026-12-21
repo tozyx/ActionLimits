@@ -11,16 +11,15 @@ Action Limits 按**世界存档、玩家 UUID 和规则 ID** 记录用量。同�
 3. 只依赖 `com.tozyx.actionlimits.api.craft` 及其 `matcher` 子包。`internal` 下的类可能随实现变化。
 4. 将[完整示例](#example)放入附属模组，在 Fabric 的 `onInitialize()` 或 NeoForge 的模组构造函数中调用一次 `ExampleLimits.init()`。如果已有公共初始化入口，只在那里调用一次。
 
-## 通过 Maven Local 联调
+## Maven 依赖
 
-在 Action Limits 根目录使用 Java 21 运行 `./gradlew publishToMavenLocal`（Windows 使用 `.\gradlew.bat publishToMavenLocal`）。该任务将三个模块的正式 JAR、源码 JAR 和 POM 写入本机 Maven 仓库。修改前置后重新发布，并刷新附属模组的 Gradle 项目。
-
-在 Architectury 附属模组的根 `build.gradle` 中配置仓库。
+在 Architectury 附属模组根 `build.gradle` 中添加[公开 Maven 仓库](https://tozyx.github.io/maven/)。本地联调时，可将下方的 `maven { ... }` 换成 `mavenLocal()`，坐标不变。
 
 ```groovy
 subprojects {
     repositories {
-        mavenLocal {
+        maven {
+            url = 'https://tozyx.github.io/maven/'
             content { includeGroup 'com.tozyx.actionlimits' }
         }
     }
@@ -39,6 +38,10 @@ modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.0'
 // neoforge/build.gradle
 modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
 ```
+
+## 通过 Maven Local 联调
+
+在 Action Limits 根目录使用 Java 21 运行 `./gradlew publishToMavenLocal`（Windows 使用 `.\gradlew.bat publishToMavenLocal`）。该任务将三个模块的正式 JAR、源码 JAR 和 POM 写入本机 Maven 仓库。修改前置后重新发布，并刷新附属模组的 Gradle 项目。
 
 ## 用一条规则限制鞘翅
 
