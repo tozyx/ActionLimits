@@ -13,13 +13,13 @@ Action Limits 按**世界存档、玩家 UUID 和规则 ID** 记录用量。同�
 
 ## Maven 依赖
 
-在 Architectury 附属模组根 `build.gradle` 中添加[公开 Maven 仓库](https://tozyx.github.io/maven/)。本地联调时，可将下方的 `maven { ... }` 换成 `mavenLocal()`，坐标不变。
+将以下配置添加到 Architectury 附属模组的根 `build.gradle`。默认使用 [GitHub Pages](https://tozyx.github.io/maven/)。如需切换到 [Cloudflare Pages 备用源](https://tozyx-maven.pages.dev/)，在 `gradle.properties` 中加入 `tozyx_maven_url=https://tozyx-maven.pages.dev/`，然后刷新 Gradle 项目。移除该属性即可切回主源。
 
 ```groovy
 subprojects {
     repositories {
         maven {
-            url = 'https://tozyx.github.io/maven/'
+            url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
             content { includeGroup 'com.tozyx.actionlimits' }
         }
     }
@@ -40,6 +40,8 @@ modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
 ```
 
 ## 通过 Maven Local 联调
+
+本地联调时，可将上面的 `maven { ... }` 换成 `mavenLocal()`，坐标不变。
 
 在 Action Limits 根目录使用 Java 21 运行 `./gradlew publishToMavenLocal`（Windows 使用 `.\gradlew.bat publishToMavenLocal`）。该任务将三个模块的正式 JAR、源码 JAR 和 POM 写入本机 Maven 仓库。修改前置后重新发布，并刷新附属模组的 Gradle 项目。
 

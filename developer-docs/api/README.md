@@ -13,13 +13,13 @@ Action Limits tracks usage by **world save, player UUID and rule ID**. Dimension
 
 ## Maven dependencies
 
-Add the [public Maven repository](https://tozyx.github.io/maven/) to the root `build.gradle` of your Architectury add-on. For local builds, replace the `maven { ... }` block with `mavenLocal()` and keep the same coordinates.
+Add this to the root `build.gradle` of your Architectury add-on. The default is [GitHub Pages](https://tozyx.github.io/maven/). To use the [Cloudflare Pages mirror](https://tozyx-maven.pages.dev/), set `tozyx_maven_url=https://tozyx-maven.pages.dev/` in `gradle.properties` and reload Gradle. Remove the property to switch back.
 
 ```groovy
 subprojects {
     repositories {
         maven {
-            url = 'https://tozyx.github.io/maven/'
+            url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
             content { includeGroup 'com.tozyx.actionlimits' }
         }
     }
@@ -40,6 +40,8 @@ modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
 ```
 
 ## Local development with Maven Local
+
+For local builds, replace the `maven { ... }` block above with `mavenLocal()` and keep the same coordinates.
 
 Run `./gradlew publishToMavenLocal` on Java 21 from the Action Limits root (`.\gradlew.bat publishToMavenLocal` on Windows). This installs the release jar, sources and POM for each module in your local Maven repository. After changing Action Limits, publish again and refresh the add-on’s Gradle project.
 

@@ -16,6 +16,34 @@ Action Limits gives mod and pack authors per-player crafting quotas. It ships wi
 
 Try the one-elytra-per-player example in [Data pack rules](developer-docs/datapack/README.md) or [KubeJS scripts](developer-docs/kubejs/README.md). For add-ons, see the [Java API](developer-docs/api/README.md).
 
+## Maven dependencies
+
+Add this to the root `build.gradle` of your Architectury add-on. The default is [GitHub Pages](https://tozyx.github.io/maven/). To use the [Cloudflare Pages mirror](https://tozyx-maven.pages.dev/), set `tozyx_maven_url=https://tozyx-maven.pages.dev/` in `gradle.properties` and reload Gradle. Remove the property to switch back.
+
+```groovy
+subprojects {
+    repositories {
+        maven {
+            url = uri(providers.gradleProperty('tozyx_maven_url').getOrElse('https://tozyx.github.io/maven/'))
+            content { includeGroup 'com.tozyx.actionlimits' }
+        }
+    }
+}
+```
+
+Add the matching line to each module’s `dependencies` block. Both platform jars include the shared code. Use `common` only for compilation. Configure the loader and Fabric API separately.
+
+```groovy
+// common/build.gradle
+modCompileOnly 'com.tozyx.actionlimits:actionlimits-common-1.21.1:0.1.0'
+
+// fabric/build.gradle
+modImplementation 'com.tozyx.actionlimits:actionlimits-fabric-1.21.1:0.1.0'
+
+// neoforge/build.gradle
+modImplementation 'com.tozyx.actionlimits:actionlimits-neoforge-1.21.1:0.1.0'
+```
+
 ## Local development
 
 This Architectury project uses Gradle. Run the common tests and both builds, then choose a development client.
