@@ -6,6 +6,13 @@
 
 Action Limits gives mod and pack authors per-player crafting quotas. It ships without recipes or restrictions. Rules can count crafts or output items. Item use limits are still planned.
 
+## Installation
+
+- **Multiplayer:** Action Limits supports server-only installation on Fabric and NeoForge. The server enforces crafting limits and saves player usage. Players can join without Action Limits on their clients. Check each add-on and other mod for its own client requirements.
+- **Singleplayer:** Install Action Limits in your local game instance.
+
+On Fabric, install Fabric API wherever you install Action Limits.
+
 ## Support
 
 - Vanilla crafting tables and inventory crafting support normal and Shift clicks. The Crafter follows the automation policy.
