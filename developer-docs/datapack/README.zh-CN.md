@@ -8,6 +8,15 @@ Fabric 和 NeoForge 1.21.1 会在服务器启动和 `/reload` 时读取已启用
 
 执行 `/reload` 后使用 `/actionlimits craft info example:gear/elytra` 查看规则。修改上限并再次重载，再用 `/actionlimits craft query example:gear/elytra` 检查个人用量。删除规则文件后重载会移除限制，同一 ID 的历史用量仍保留。
 
+## 如何指定配方 ID
+
+随附示例的 `data/example/recipe/craft_elytra.json` 对应 `example:craft_elytra`。实际使用时，按[配方命名与 JEI 来源说明](../README.zh-CN.md#recipe-ids)替换示例命名空间。以下为同一个自定义数据包的配方和规则路径。
+
+- `data/my_pack/recipe/crafting/elytra_from_nether_star.json` → `my_pack:crafting/elytra_from_nether_star`
+- `data/my_pack/crafting_limits/gear/elytra.json` → `my_pack:gear/elytra`
+
+第二个文件中填写 `"recipes": ["my_pack:crafting/elytra_from_nether_star"]`。1.21.1 使用单数目录 `recipe/`，ID 不带 `.json`。修改数据包外层文件夹名不会改变配方 ID。
+
 ## 文件路径与规则 ID
 
 每个文件定义一条规则。路径 `data/example/crafting_limits/gear/elytra.json` 对应规则 ID `example:gear/elytra`。移动或重命名文件会改变存档使用的计数键。

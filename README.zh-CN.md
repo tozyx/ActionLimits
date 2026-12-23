@@ -23,6 +23,8 @@ Action Limits 为附属模组和整合包提供每位玩家独立的合成额度
 
 整合包作者可从[数据包规则](developer-docs/datapack/README.zh-CN.md)中的一次性鞘翅示例开始，或使用 [KubeJS 脚本](developer-docs/kubejs/README.zh-CN.md)。附属模组开发者请参阅 [Java API](developer-docs/api/README.zh-CN.md)。
 
+新增配方时，建议使用整合包自己的命名空间，并在规则中引用完整配方 ID。详见[配方 ID 与 JEI 来源显示](developer-docs/README.zh-CN.md#recipe-ids)。
+
 ## 附属模组开发
 
 [Elytra Once](https://github.com/tozyx/ElytraOnce) 是一个采用 **Architectury 双平台架构（Fabric 和 NeoForge）** 的示例附属模组。它在 Common 中注册一条共享规则，让每位玩家在同一存档中只能用该配方合成一次鞘翅。

@@ -4,6 +4,12 @@
 
 适用于 Minecraft 1.21.1 NeoForge 和 KubeJS 7。使用脚本需安装 KubeJS 及其依赖。Action Limits 本身仍可独立运行。
 
+## 显式指定配方 ID
+
+参阅[配方命名与 JEI 来源说明](../README.zh-CN.md#recipe-ids)。把下方脚本顶部的 `example:craft_elytra` 换成自己的配方 ID，例如 `my_pack:crafting/elytra_from_nether_star`。让 `.id(actionLimitsElytraRecipe)` 和 `recipes: [actionLimitsElytraRecipe]` 引用同一常量，避免依赖自动生成的 ID。
+
+新建规则时，`event.json('my_pack:crafting_limits/gear/elytra.json', ...)` 对应规则 ID `my_pack:gear/elytra`。这个资源路径不会改变配方 ID。仅重命名配方时，保留原规则路径。
+
 ## 一个脚本添加鞘翅配方和限制
 
 只将 [elytra.js](server_scripts/elytra.js) 复制到实例的 `kubejs/server_scripts/`。服务器启动时会加载脚本，运行中可执行 `/reload`。请勿同时安装同配方的示例数据包。

@@ -8,6 +8,15 @@ Fabric and NeoForge 1.21.1 load rules from enabled data packs on server startup 
 
 Run `/reload` and check `/actionlimits craft info example:gear/elytra`. Change the limit, reload again and check `/actionlimits craft query example:gear/elytra`. Removing the file removes the rule on reload but preserves usage for its ID.
 
+## Set the recipe ID
+
+The bundled file `data/example/recipe/craft_elytra.json` defines `example:craft_elytra`. Follow the [namespace and JEI guidelines](../README.md#recipe-ids) when adapting it. Here are the two paths for a custom pack.
+
+- `data/my_pack/recipe/crafting/elytra_from_nether_star.json` → `my_pack:crafting/elytra_from_nether_star`
+- `data/my_pack/crafting_limits/gear/elytra.json` → `my_pack:gear/elytra`
+
+In the second file use `"recipes": ["my_pack:crafting/elytra_from_nether_star"]`. Minecraft 1.21.1 uses the singular directory `recipe/`. Omit `.json` from the ID. Renaming the outer pack folder has no effect on the recipe ID.
+
 ## File path and rule ID
 
 Each file defines one rule. The path `data/example/crafting_limits/gear/elytra.json` gives the rule ID `example:gear/elytra`. Moving or renaming the file changes the saved usage key.

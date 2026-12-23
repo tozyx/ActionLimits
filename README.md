@@ -23,6 +23,8 @@ On Fabric, install Fabric API wherever you install Action Limits.
 
 Try the one-elytra-per-player example in [Data pack rules](developer-docs/datapack/README.md) or [KubeJS scripts](developer-docs/kubejs/README.md). For add-ons, see the [Java API](developer-docs/api/README.md).
 
+Use your own namespace for new recipes and reference the full recipe ID in your rule. See [recipe IDs and JEI attribution](developer-docs/README.md#recipe-ids).
+
 ## Add-on development
 
 [Elytra Once](https://github.com/tozyx/ElytraOnce) is an **Architectury add-on targeting both Fabric and NeoForge**. It registers one shared rule in Common. Each player can craft one elytra per save using its recipe.

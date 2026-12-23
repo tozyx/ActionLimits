@@ -4,6 +4,12 @@
 
 This example targets NeoForge 1.21.1 with KubeJS 7 and its dependencies. Action Limits also runs independently.
 
+## Set an explicit recipe ID
+
+Follow the [namespace and JEI guidelines](../README.md#recipe-ids). Replace `example:craft_elytra` in the script below with your recipe ID, e.g. `my_pack:crafting/elytra_from_nether_star`. Use the same constant in `.id(actionLimitsElytraRecipe)` and `recipes: [actionLimitsElytraRecipe]` to avoid relying on an automatically generated ID.
+
+For a new rule, `event.json('my_pack:crafting_limits/gear/elytra.json', ...)` creates the rule ID `my_pack:gear/elytra`. This resource path does not set the recipe ID. Keep the existing rule path if you only rename the recipe.
+
 ## One script for the recipe and its limit
 
 Copy only [elytra.js](server_scripts/elytra.js) into `kubejs/server_scripts/`. The server loads it at startup and on `/reload`. Install this example separately from the sample data pack for the same recipe.
